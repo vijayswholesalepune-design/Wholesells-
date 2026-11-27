@@ -56,9 +56,19 @@ class VoiceOrderAiService {
         )
     )
 
-    private val model by lazy {
+    private val primaryModel by lazy {
         Firebase.ai.generativeModel(
             modelName = "gemini-3.8-flash",
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = voiceOrderSchema
+            }
+        )
+    }
+
+    private val fallbackModel by lazy {
+        Firebase.ai.generativeModel(
+            modelName = "gemini-3.5-flash-lite",
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = voiceOrderSchema
@@ -100,9 +110,23 @@ class VoiceOrderAiService {
                 User Command: "$utterance"
             """.trimIndent()
 
-            val response = withTimeout(60_000L) {
-                model.generateContent(prompt)
+            val response = try {
+                withTimeout(30_000L) {
+                    primaryModel.generateContent(prompt)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (primaryError: Exception) {
+                if (shouldRetryWithFallback(primaryError)) {
+                    Log.w(TAG, "Primary model busy/unavailable, retrying with gemini-3.5-flash-lite", primaryError)
+                    withTimeout(30_000L) {
+                        fallbackModel.generateContent(prompt)
+                    }
+                } else {
+                    throw primaryError
+                }
             }
+
             val rawJson = response.text
                 ?: return Result.failure(IllegalStateException("AI returned an empty response."))
 
@@ -132,13 +156,26 @@ class VoiceOrderAiService {
             Result.success(VoiceParsedAction(actionType = actionType, summary = summary, items = items))
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Voice AI parsing timed out", e)
-            Result.failure(Exception("AI voice parsing timed out after 60s. Please retry."))
+            Result.failure(Exception("AI voice parsing timed out. Please retry."))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Voice AI parsing failed", e)
             Result.failure(e)
         }
+    }
+
+    private fun shouldRetryWithFallback(error: Exception): Boolean {
+        if (error is TimeoutCancellationException) return true
+        val msg = error.message.orEmpty().lowercase()
+        return msg.contains("high demand") ||
+            msg.contains("unavailable") ||
+            msg.contains("overloaded") ||
+            msg.contains("503") ||
+            msg.contains("429") ||
+            msg.contains("quota") ||
+            msg.contains("resource exhausted") ||
+            msg.contains("temporarily")
     }
 
     fun findSmartMatches(query: String, catalog: List<Product>): List<Product> {
