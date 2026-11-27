@@ -1,0 +1,467 @@
+{
+  "entities": {
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "B2B customer profile, GSTIN, tier category, credit limit, and outstanding balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "gstin": { "type": "string" },
+        "address": { "type": "string" },
+        "stateCode": { "type": "string" },
+        "customerCategory": {
+          "type": "string",
+          "enum": ["RETAIL", "SEMI_WHOLESALE", "WHOLESALE", "DISTRIBUTOR", "SPECIAL"]
+        },
+        "creditLimit": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "paymentTermsDays": { "type": "integer" },
+        "customDiscountPercent": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "businessName", "ownerName", "mobile", "customerCategory", "creditLimit", "outstandingBalance", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Wholesale catalog product with tier pricing, GST, HSN, MOQ, and stock.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "description": { "type": "string" },
+        "packingSize": { "type": "string" },
+        "unit": { "type": "string" },
+        "mrp": { "type": "number" },
+        "retailPrice": { "type": "number" },
+        "semiWholesalePrice": { "type": "number" },
+        "wholesalePrice": { "type": "number" },
+        "distributorPrice": { "type": "number" },
+        "specialPrice": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "hsnCode": { "type": "string" },
+        "stockQty": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "minOrderQty": { "type": "integer" },
+        "bulkDiscountQty": { "type": "integer" },
+        "bulkDiscountPercent": { "type": "number" },
+        "hasVerifiedPrice": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "warehouse": { "type": "string" },
+        "batchNumber": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "brand", "category", "sku", "unit", "mrp", "retailPrice", "semiWholesalePrice", "wholesalePrice", "distributorPrice", "specialPrice", "gstPercent", "hsnCode", "stockQty", "minOrderQty", "hasVerifiedPrice", "active", "createdAt", "updatedAt"]
+    },
+    "ProductCost": {
+      "title": "ProductCost",
+      "description": "Admin-only confidential purchase price for profit analytics.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "purchasePrice", "updatedAt"]
+    },
+    "PriceHistory": {
+      "title": "PriceHistory",
+      "description": "Historical log of product price updates.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "retailPrice": { "type": "number" },
+        "semiWholesalePrice": { "type": "number" },
+        "wholesalePrice": { "type": "number" },
+        "distributorPrice": { "type": "number" },
+        "specialPrice": { "type": "number" },
+        "updatedByUid": { "type": "string" },
+        "effectiveDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "wholesalePrice", "updatedByUid", "createdAt"]
+    },
+    "ProductRequest": {
+      "title": "ProductRequest",
+      "description": "Missing product request submitted by a customer for admin catalog creation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "requestedName": { "type": "string" },
+        "brand": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unit": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "CREATED", "REJECTED"] },
+        "linkedProductId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "requestedName", "quantity", "unit", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Wholesale B2B order header with verification status and summary totals.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerCategory": { "type": "string" },
+        "status": { "type": "string" },
+        "priceVerificationStatus": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "estimatedSubtotal": { "type": "number" },
+        "estimatedGst": { "type": "number" },
+        "estimatedTotal": { "type": "number" },
+        "verifiedTotal": { "type": "number" },
+        "hasMissingPrices": { "type": "boolean" },
+        "hasCrossVerificationChanges": { "type": "boolean" },
+        "deliveryAddress": { "type": "string" },
+        "deliveryDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "quotationId": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerCategory", "status", "priceVerificationStatus", "itemCount", "estimatedTotal", "hasMissingPrices", "hasCrossVerificationChanges", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Order line item holding both original user request and admin cross-verified values.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "originalProductId": { "type": "string" },
+        "originalProductName": { "type": "string" },
+        "brand": { "type": "string" },
+        "sku": { "type": "string" },
+        "originalQty": { "type": "integer" },
+        "originalUnit": { "type": "string" },
+        "originalNotes": { "type": "string" },
+        "verifiedProductId": { "type": "string" },
+        "verifiedProductName": { "type": "string" },
+        "verifiedQty": { "type": "integer" },
+        "verifiedUnit": { "type": "string" },
+        "verifiedRate": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "hsnCode": { "type": "string" },
+        "lineSubtotal": { "type": "number" },
+        "lineGst": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "stockAvailable": { "type": "integer" },
+        "priceStatus": { "type": "string", "enum": ["AVAILABLE", "PRICE_PENDING", "VERIFIED", "UNAVAILABLE"] },
+        "changeWarning": { "type": "string" },
+        "approvedByAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "originalProductName", "originalQty", "originalUnit", "verifiedProductName", "verifiedQty", "verifiedUnit", "verifiedRate", "gstPercent", "lineTotal", "priceStatus", "approvedByAdmin", "createdAt", "updatedAt"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Formal B2B quotation generated after admin cross-verification.",
+      "type": "object",
+      "properties": {
+        "quotationNumber": { "type": "string" },
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerGstin": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "customerCategory": { "type": "string" },
+        "businessName": { "type": "string" },
+        "businessGstin": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "status": { "type": "string" },
+        "changeRequestNote": { "type": "string" },
+        "terms": { "type": "string" },
+        "validUntilMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quotationNumber", "orderId", "userId", "customerName", "businessName", "subtotal", "gstTotal", "grandTotal", "status", "validUntilMillis", "createdAt", "updatedAt"]
+    },
+    "QuotationItem": {
+      "title": "QuotationItem",
+      "description": "Line item inside a quotation.",
+      "type": "object",
+      "properties": {
+        "quotationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "hsnCode": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unit": { "type": "string" },
+        "rate": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quotationId", "userId", "productName", "quantity", "unit", "rate", "gstPercent", "lineTotal", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "GST or Non-GST invoice, proforma, credit/debit note, or delivery challan.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "invoiceType": { "type": "string" },
+        "orderId": { "type": "string" },
+        "quotationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerGstin": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "customerStateCode": { "type": "string" },
+        "businessName": { "type": "string" },
+        "businessGstin": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "businessStateCode": { "type": "string" },
+        "interState": { "type": "boolean" },
+        "taxableAmount": { "type": "number" },
+        "cgstAmount": { "type": "number" },
+        "sgstAmount": { "type": "number" },
+        "igstAmount": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PARTIAL", "PAID"] },
+        "dueDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "invoiceType", "orderId", "userId", "customerName", "businessName", "interState", "taxableAmount", "cgstAmount", "sgstAmount", "igstAmount", "grandTotal", "paidAmount", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "InvoiceItem": {
+      "title": "InvoiceItem",
+      "description": "Line item inside an invoice with HSN and GST breakdown.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "hsnCode": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unit": { "type": "string" },
+        "rate": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "taxableAmount": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceId", "userId", "productName", "quantity", "unit", "rate", "gstPercent", "taxableAmount", "gstAmount", "lineTotal", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction against an invoice.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string" },
+        "referenceNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["RECORDED", "VERIFIED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "invoiceId", "invoiceNumber", "customerName", "amount", "method", "status", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Inventory stock-in, stock-out, adjustment, and damaged ledger entry.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["STOCK_IN", "STOCK_OUT", "ADJUSTMENT", "DAMAGED"] },
+        "quantityDelta": { "type": "integer" },
+        "previousStock": { "type": "integer" },
+        "newStock": { "type": "integer" },
+        "batchNumber": { "type": "string" },
+        "warehouse": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "notes": { "type": "string" },
+        "performedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "movementType", "quantityDelta", "previousStock", "newStock", "performedByUid", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Real-time user notification for quotations, price updates, orders, and invoices.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "type", "read", "createdAt"]
+    },
+    "FavoriteProduct": {
+      "title": "FavoriteProduct",
+      "description": "Customer favorite product quick-add entry.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "createdAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Staff role and module permissions configured by admin.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "roleName": { "type": "string" },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "roleName", "permissions", "active", "createdAt", "updatedAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Seller wholesale business profile, GSTIN, state code, UPI, and invoice terms.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "gstin": { "type": "string" },
+        "address": { "type": "string" },
+        "stateCode": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "upiId": { "type": "string" },
+        "defaultTerms": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "gstin", "address", "stateCode", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail for admin actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetPath", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "B2B customer profile and tier pricing category."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Master wholesale product catalog."
+    },
+    "/product_costs/{productId}": {
+      "schema": { "$ref": "#/entities/ProductCost" },
+      "description": "Admin-only confidential purchase price."
+    },
+    "/price_history/{historyId}": {
+      "schema": { "$ref": "#/entities/PriceHistory" },
+      "description": "Price update history log."
+    },
+    "/product_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ProductRequest" },
+      "description": "User-submitted requests for uncatalogued products."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Wholesale orders awaiting or after admin verification."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items with original vs verified values."
+    },
+    "/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/Quotation" },
+      "description": "Admin-verified customer quotations."
+    },
+    "/quotations/{quotationId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/QuotationItem" },
+      "description": "Line items for a quotation."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Final GST/Non-GST invoices and billing documents."
+    },
+    "/invoices/{invoiceId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/InvoiceItem" },
+      "description": "Line items for an invoice."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Invoice payments and credit settlement entries."
+    },
+    "/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Inventory stock movement ledger."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-scoped realtime notifications."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/FavoriteProduct" },
+      "description": "User-scoped favorite catalog products."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff accounts and permissions."
+    },
+    "/business_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Wholesaler business profile and tax configuration."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}

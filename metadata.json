@@ -1,0 +1,6 @@
+{
+  "name": "SmartTrade AI",
+  "description": "AI-powered B2B wholesale voice ordering, dynamic tier pricing, admin cross-verification, GST quotation, invoicing, and inventory management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
