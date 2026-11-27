@@ -55,6 +55,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -237,14 +238,36 @@ fun VoiceAndOrderScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val chipColors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color.White.copy(alpha = 0.10f),
+                                labelColor = Color.White,
+                                selectedContainerColor = Color.White,
+                                selectedLabelColor = DeepNavy
+                            )
+                            val chipBorder = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = speechLocale == "en-IN",
+                                borderColor = Color.White.copy(alpha = 0.55f),
+                                selectedBorderColor = Color.White
+                            )
+                            val hindiBorder = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = speechLocale == "hi-IN",
+                                borderColor = Color.White.copy(alpha = 0.55f),
+                                selectedBorderColor = Color.White
+                            )
                             FilterChip(
                                 selected = speechLocale == "en-IN",
                                 onClick = { speechLocale = "en-IN" },
+                                colors = chipColors,
+                                border = chipBorder,
                                 label = { Text("Hinglish / English") }
                             )
                             FilterChip(
                                 selected = speechLocale == "hi-IN",
                                 onClick = { speechLocale = "hi-IN" },
+                                colors = chipColors,
+                                border = hindiBorder,
                                 label = { Text("हिन्दी (Hindi)") }
                             )
                         }
