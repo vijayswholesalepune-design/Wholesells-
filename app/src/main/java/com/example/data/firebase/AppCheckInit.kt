@@ -2,6 +2,7 @@ package com.example.data.firebase
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import com.example.BuildConfig
 import com.google.firebase.FirebaseApp
@@ -13,8 +14,6 @@ private const val TAG = "AppCheckInit"
 private const val DEBUG_TOKEN_EXTRA = "FIREBASE_APPCHECK_DEBUG_TOKEN"
 private const val DEBUG_STORE_PREFIX = "com.google.firebase.appcheck.debug.store."
 private const val DEBUG_SECRET_KEY = "com.google.firebase.appcheck.debug.DEBUG_SECRET"
-private const val META_PREFS = "smarttrade_appcheck_meta"
-private const val META_HARNESS_TOKEN_KEY = "harness_debug_token_present"
 private const val RECAPTCHA_SITE_KEY_RES = "recaptcha_site_key"
 
 fun configureAppCheck(context: Context, intent: Intent?) {
@@ -29,32 +28,28 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 "$DEBUG_STORE_PREFIX$persistenceKey",
                 Context.MODE_PRIVATE
             )
-            val metaPrefs = context.getSharedPreferences(META_PREFS, Context.MODE_PRIVATE)
             val debugToken = intent?.getStringExtra(DEBUG_TOKEN_EXTRA)
 
             if (!debugToken.isNullOrEmpty()) {
                 debugPrefs.edit()
                     .putString(DEBUG_SECRET_KEY, debugToken)
                     .commit()
-                metaPrefs.edit()
-                    .putBoolean(META_HARNESS_TOKEN_KEY, true)
-                    .commit()
                 Log.d(TAG, "App Check debug secret configured successfully.")
                 FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance()
                 )
                 Log.d(TAG, "DebugAppCheckProviderFactory installed.")
-            } else if (metaPrefs.getBoolean(META_HARNESS_TOKEN_KEY, false)) {
-                Log.d(TAG, "Using persisted harness App Check debug secret.")
+            } else if (isEmulator()) {
+                Log.d(TAG, "Running on emulator; using DebugAppCheckProviderFactory.")
                 FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance()
                 )
             } else {
-                // Real physical device running sideloaded debug APK: clear any auto-generated
-                // debug secret and use reCAPTCHA Enterprise configured in firebase_applet_config.xml.
+                // Physical device running sideloaded debug APK without harness debug token:
+                // clear any auto-generated debug secret and use reCAPTCHA Enterprise.
                 debugPrefs.edit().remove(DEBUG_SECRET_KEY).commit()
                 if (installRecaptchaProvider(context)) {
-                    Log.d(TAG, "No harness debug token; using RecaptchaAppCheckProviderFactory.")
+                    Log.d(TAG, "Physical device without debug token; using RecaptchaAppCheckProviderFactory.")
                 } else {
                     Log.w(TAG, "No debug token or reCAPTCHA key; falling back to DebugAppCheckProviderFactory.")
                     FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
@@ -90,4 +85,41 @@ private fun installRecaptchaProvider(context: Context): Boolean {
     )
     Log.d(TAG, "RecaptchaAppCheckProviderFactory installed.")
     return true
+}
+
+private fun isEmulator(): Boolean {
+    val fp = Build.FINGERPRINT.lowercase()
+    val model = Build.MODEL.lowercase()
+    val hardware = Build.HARDWARE.lowercase()
+    val product = Build.PRODUCT.lowercase()
+    val device = Build.DEVICE.lowercase()
+    val brand = Build.BRAND.lowercase()
+    val board = Build.BOARD.lowercase()
+
+    return (brand.startsWith("generic") && device.startsWith("generic")) ||
+        fp.startsWith("generic") ||
+        fp.startsWith("unknown") ||
+        fp.contains("emulator") ||
+        fp.contains("sdk_gphone") ||
+        fp.contains("cuttlefish") ||
+        hardware.contains("goldfish") ||
+        hardware.contains("ranchu") ||
+        hardware.contains("cuttlefish") ||
+        hardware.contains("vsoc") ||
+        board.contains("goldfish") ||
+        board.contains("ranchu") ||
+        board.contains("vsoc") ||
+        model.contains("google_sdk") ||
+        model.contains("emulator") ||
+        model.contains("android sdk built for") ||
+        model.contains("cuttlefish") ||
+        product.contains("sdk_gphone") ||
+        product.contains("google_sdk") ||
+        product.contains("emulator") ||
+        product.contains("simulator") ||
+        product.contains("vsoc") ||
+        product.startsWith("cf_") ||
+        product.contains("aosp_cf") ||
+        device.contains("emu64") ||
+        device.contains("vsoc")
 }

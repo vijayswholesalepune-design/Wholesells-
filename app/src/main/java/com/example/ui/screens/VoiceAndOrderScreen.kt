@@ -19,6 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +98,7 @@ import com.example.ui.theme.RoyalBlue
 import com.example.ui.theme.WarningOrange
 import com.example.ui.theme.WarningOrangeSoft
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VoiceAndOrderScreen(
     profile: CustomerProfile?,
@@ -413,37 +416,33 @@ fun VoiceAndOrderScreen(
 
         // Quick Add Toolbar (CSV Upload, Barcode, Favorites, Repeat)
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    OutlinedButton(
-                        onClick = { csvLauncher.launch(arrayOf("text/csv", "text/plain", "text/comma-separated-values", "*/*")) },
-                        modifier = Modifier.height(48.dp)
-                    ) {
-                        Icon(Icons.Filled.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Import CSV/List")
-                    }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { csvLauncher.launch(arrayOf("text/csv", "text/plain", "text/comma-separated-values", "*/*")) },
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Icon(Icons.Filled.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Import CSV/List")
                 }
-                item {
-                    OutlinedButton(onClick = { showBarcodeDialog = true }, modifier = Modifier.height(48.dp)) {
-                        Icon(Icons.Filled.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Barcode / SKU")
-                    }
+                OutlinedButton(onClick = { showBarcodeDialog = true }, modifier = Modifier.height(48.dp)) {
+                    Icon(Icons.Filled.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Barcode / SKU")
                 }
-                item {
-                    OutlinedButton(onClick = { showFavoritesDialog = true }, modifier = Modifier.height(48.dp)) {
-                        Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Favorites (${favorites.size})")
-                    }
+                OutlinedButton(onClick = { showFavoritesDialog = true }, modifier = Modifier.height(48.dp)) {
+                    Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Favorites (${favorites.size})")
                 }
-                item {
-                    OutlinedButton(onClick = onRepeatLastOrder, modifier = Modifier.height(48.dp)) {
-                        Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Repeat Last")
-                    }
+                OutlinedButton(onClick = onRepeatLastOrder, modifier = Modifier.height(48.dp)) {
+                    Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Repeat Last")
                 }
             }
         }
